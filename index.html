@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pop It Estetik Alya</title>
+    <style>
+        /* GAYA ESTETIK ALYA */
+        body {
+            background-color: #fcf8f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; 
+            touch-action: manipulation;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+            max-width: 350px;
+        }
+
+        h2 { color: #8d7b68; margin-bottom: 5px; }
+        p { color: #a69080; font-size: 14px; margin-bottom: 20px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .bubble {
+            width: 60px;
+            height: 60px;
+            background: #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: inset -4px -4px 8px rgba(0,0,0,0.05), 
+                        4px 4px 10px rgba(0,0,0,0.08);
+            transition: all 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bubble.popped {
+            background: #f0ebe3;
+            box-shadow: inset 4px 4px 6px rgba(0,0,0,0.1); 
+            transform: scale(0.92);
+        }
+
+        .reset-btn {
+            background-color: #8d7b68;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .reset-btn:hover { background-color: #5d534a; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Pop It! ✨</h2>
+        <p>Gabut? Pecahin aja buletannya.</p>
+        <div id="bubble-grid" class="grid"></div>
+        <button onclick="resetBubbles()" class="reset-btn">Isi Lagi</button>
+    </div>
+
+    <script>
+        const grid = document.getElementById('bubble-grid');
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playPopSound() {
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(500, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function createBubbles() {
+            grid.innerHTML = ''; 
+            for (let i = 0; i < 12; i++) { 
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                b.onclick = function() {
+                    if (!b.classList.contains('popped')) {
+                        b.classList.add('popped');
+                        playPopSound();
+                        if (navigator.vibrate) { navigator.vibrate(40); }
+                    }
+                };
+                grid.appendChild(b);
+            }
+        }
+
+        function resetBubbles() { createBubbles(); }
+        createBubbles();
+    </script>
+</body>
+</html>
